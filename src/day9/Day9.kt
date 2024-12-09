@@ -12,7 +12,7 @@ fun main() {
 
 private fun findCheckSumForPart2() = Sequence { FillTheHole(lines.first().map { it.toString().toLong() }) }.sum()
 
-
+@Suppress("unused")
 private fun findCheckSumForPart1() = Sequence { RowIterator(lines.first().map { it.toString().toInt() }) }
     .mapIndexed { index, i -> (index * i).toLong() }
     .sum()
