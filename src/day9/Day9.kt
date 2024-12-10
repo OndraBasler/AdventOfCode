@@ -58,7 +58,7 @@ class FillTheHole(private val fileSystem: List<Long>) : Iterator<Long> {
                 (startingIndex + blockIndex) * filterId
             }.sum()
         } else {
-            // file is going to be moved to the hole, hole gets smaller
+            // file is going to be moved to the hole, hole gets smaller and moves
             val hole = complexHoles[holeIndex]
             val startingIndex = hole.startingIndex
             complexHoles[holeIndex] = hole.copy(size = hole.size - fileSize, startingIndex = startingIndex + fileSize)

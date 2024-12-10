@@ -1,6 +1,7 @@
 package day6
 
 import day6.Orientation.*
+import utils.Position
 import java.io.File
 
 val initialMap: List<List<Char>> = File("src/day6/map.txt").readLines().map { it.toList() }
@@ -192,16 +193,11 @@ data class Step(
     val orientation: Orientation,
 )
 
-data class Position(
-    val x: Int,
-    val y: Int
-) {
-    fun move(orientation: Orientation): Position {
-        return when (orientation) {
-            UP -> Position(x, y - 1)
-            RIGHT -> Position(x + 1, y)
-            DOWN -> Position(x, y + 1)
-            LEFT -> Position(x - 1, y)
-        }
+fun Position.move(orientation: Orientation): Position {
+    return when (orientation) {
+        UP -> Position(x, y - 1)
+        RIGHT -> Position(x + 1, y)
+        DOWN -> Position(x, y + 1)
+        LEFT -> Position(x - 1, y)
     }
 }
