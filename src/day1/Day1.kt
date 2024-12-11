@@ -3,6 +3,12 @@ package day1
 import java.io.File
 import kotlin.math.abs
 
+fun main() {
+    println(computeDistances())
+    println(computeFrequencies())
+}
+
+
 fun computeDistances(): Int {
     val lines = lines()
     val leftSide = lines.map { it.first() }.sorted()

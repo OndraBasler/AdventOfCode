@@ -3,6 +3,11 @@ package day2
 import java.io.File
 import kotlin.math.abs
 
+fun main() {
+    println(computeSafeReportsCount())
+    println(computeSafeReportsCountWithException())
+}
+
 fun computeSafeReportsCount(): Int {
     return lines().count { report ->
         isSafe(report)

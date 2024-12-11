@@ -7,3 +7,15 @@ fun <T> List<T>.getAllPairs(): List<Pair<T, T>> {
         }
     }.flatten()
 }
+
+fun <T> List<List<T>>.findPositionsInMatrix(predicate: (T) -> Boolean): List<Position> {
+    val positions = mutableListOf<Position>()
+    forEachIndexed { y, row ->
+        row.forEachIndexed { x, value ->
+            if (predicate(value)) {
+                positions.add(Position(x, y))
+            }
+        }
+    }
+    return positions
+}
