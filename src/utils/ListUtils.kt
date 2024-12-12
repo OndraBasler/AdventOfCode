@@ -19,3 +19,11 @@ fun <T> List<List<T>>.findPositionsInMatrix(predicate: (T) -> Boolean): List<Pos
     }
     return positions
 }
+
+fun <T> List<List<T>>.iterateMatrix(action: (x: Int, y: Int, value: T) -> Unit) {
+    forEachIndexed { y, row ->
+        row.forEachIndexed { x, value ->
+            action(x,y, value)
+        }
+    }
+}

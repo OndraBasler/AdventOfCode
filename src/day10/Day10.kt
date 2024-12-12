@@ -47,7 +47,6 @@ private fun Position.getNeighbours(): List<Position> {
 
 private fun Position.isInBounds(): Boolean {
     return y in 0..<height && x in 0..<width
-
 }
 
 /**

@@ -1,5 +1,7 @@
 package day11
 
+import utils.isEven
+import utils.numberOfDigits
 import java.io.File
 import kotlin.time.measureTime
 
@@ -54,7 +56,3 @@ fun Long.splitDigits(): List<Long> {
         string.substring(string.length / 2).toLong()
     )
 }
-
-val Long.numberOfDigits: Int get() = this.toString().count()
-val Long.isEven: Boolean get() = (this % 2) == 0L
-val Int.isEven: Boolean get() = (this % 2) == 0

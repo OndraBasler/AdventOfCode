@@ -28,11 +28,11 @@ fun main() {
     println(count)
 }
 
-fun isInBounds(point: Vector2d): Boolean {
+private fun isInBounds(point: Vector2d): Boolean {
     return point.x in 0..<width && point.y in 0..<height
 }
 
-fun collectAntinodesPart1(positions: List<Vector2d>): List<Vector2d> {
+private fun collectAntinodesPart1(positions: List<Vector2d>): List<Vector2d> {
     return positions.getAllPairs().flatMap { (first, second) ->
         val vector = second - first
         listOf(
@@ -42,7 +42,7 @@ fun collectAntinodesPart1(positions: List<Vector2d>): List<Vector2d> {
     }
 }
 
-fun collectAntinodesPart2(positions: List<Vector2d>): List<Vector2d> {
+private fun collectAntinodesPart2(positions: List<Vector2d>): List<Vector2d> {
     return positions.getAllPairs().flatMap { (first, second) ->
         var vector = second - first
         val multiplier = gcd(vector.x, vector.y)
