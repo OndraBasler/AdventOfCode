@@ -6,8 +6,8 @@ import utils.getAllPairs
 import java.io.File
 
 private val lines = File("src/day8/input.txt").readLines()
-val width = lines.first().count()
-val height = lines.count()
+private val width = lines.first().count()
+private val height = lines.count()
 
 fun main() {
     val antennas = mutableMapOf<Char, List<Vector2d>>()

@@ -15,4 +15,8 @@ data class Vector2d(
     operator fun div(multiplier: Int): Vector2d {
         return Vector2d(x = x / multiplier, y = y / multiplier)
     }
+
+    operator fun times(steps: Int): Vector2d {
+        return Vector2d(x = x * steps, y = y * steps)
+    }
 }
