@@ -4,7 +4,7 @@ import day6.Orientation.*
 import utils.Position
 import java.io.File
 
-val initialMap: List<List<Char>> = File("src/day6/map.txt").readLines().map { it.toList() }
+private val initialMap: List<List<Char>> = File("src/day6/map.txt").readLines().map { it.toList() }
 
 private lateinit var initialPosition: Position
 
@@ -41,8 +41,7 @@ fun main() {
     }
 }
 
-
-class LoopDetector(
+private class LoopDetector(
     val map: MutableList<MutableList<Char>>,
     val initialPosition: Position,
     val obstacle: Position
@@ -103,7 +102,7 @@ class LoopDetector(
     }
 }
 
-class PathCollector(
+private class PathCollector(
     val map: MutableList<MutableList<Char>>,
     val initialPosition: Position,
 ) {
@@ -180,20 +179,19 @@ class PathCollector(
 }
 
 
-enum class Orientation {
+private enum class Orientation {
     UP,
     RIGHT,
     DOWN,
-    LEFT;
-
+    LEFT,
 }
 
-data class Step(
+private data class Step(
     val position: Position,
     val orientation: Orientation,
 )
 
-fun Position.move(orientation: Orientation): Position {
+private fun Position.move(orientation: Orientation): Position {
     return when (orientation) {
         UP -> Position(x, y - 1)
         RIGHT -> Position(x + 1, y)
