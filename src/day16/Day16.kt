@@ -73,11 +73,6 @@ private fun getSpace(position: Position): Char {
     return map[position.y][position.x]
 }
 
-private data class ScorePosition(
-    val position: Position,
-    val scores: Map<Orientation, Int>
-)
-
 private data class Step(
     val position: Position,
     val orientation: Orientation,
