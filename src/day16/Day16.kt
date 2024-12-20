@@ -5,59 +5,121 @@ import utils.findPositionsInMatrix
 import java.io.File
 
 private val map = File("src/day16/input.txt").readLines().map { it.toList() }
+val startPosition = map.findPositionsInMatrix { 'S' == it }.first()
+val endPosition = map.findPositionsInMatrix { 'E' == it }.first()
+val allPositions = map.findPositionsInMatrix { it in setOf('S', 'E', '.') }
 
-private val positionScores = mutableMapOf<Position, Map<Orientation, Int>>()
+private val nodes = HashMap<NodeKey, Node>()
 
 fun main() {
-    val startPosition = map.findPositionsInMatrix { 'S' == it }.first()
-    val endPosition = map.findPositionsInMatrix { 'E' == it }.first()
-
-    setupPositionScores(startPosition)
-    var border = setOf(startPosition)
-
-    while (border.isNotEmpty()) {
-        val steps = border.flatMap { position ->
-            positionScores[position].orEmpty().toList()
-                .map { (orientation, score) ->
-                    Step(position.move(orientation), orientation, score + 1)
-                }
-                .filter { getSpace(it.position) != '#' }
-                .filter { step ->
-                    val scores = step.lookAround()
-                    positionScores[step.position]?.let { oldScores ->
-                        if (Orientation.entries.all { oldScores[it]!! <= scores[it]!! }) {
-                            false
-                        } else {
-                            val updatedScores = oldScores.toMutableMap().apply {
-                                Orientation.entries.forEach {
-                                    put(it, if (scores[it]!! < oldScores[it]!!) scores[it]!! else oldScores[it]!!)
-                                }
-                            }
-                            positionScores[step.position] = updatedScores
-                            true
-                        }
-                    } ?: run {
-                        positionScores[step.position] = scores
-                        true
-                    }
-                }
-
-        }
-        border = steps.map { it.position }.toSet()
-    }
-
-    val minimalScoreAtEnd = positionScores[endPosition]!!.toList().minOf { (orientation, score) -> score }
-    println(minimalScoreAtEnd)
+    createGraph()
+    walkGraph()
+    collectResults()
 }
 
-private fun setupPositionScores(startPosition: Position) {
-    val scores = mapOf(
-        Orientation.RIGHT to 0,
-        Orientation.LEFT to 2000,
-        Orientation.UP to 1000,
-        Orientation.DOWN to 1000,
-    )
-    positionScores[startPosition] = scores
+private fun collectResults() {
+    val endNodeMinScore = getEndNodeMinScore()
+    println(endNodeMinScore)
+
+    val optimalNodes = mutableSetOf<NodeKey>()
+
+    var nodeKeys = Orientation.entries.mapNotNull { nodes[NodeKey(endPosition, it)] }
+        .filter { it.score == endNodeMinScore }.map { it.key }
+
+    while (nodeKeys.isNotEmpty()) {
+        optimalNodes.addAll(nodeKeys)
+        nodeKeys = nodeKeys.flatMap { nodes[it]?.previousNodes.orEmpty() }
+    }
+
+    println(optimalNodes.distinctBy { it.position }.count())
+}
+
+private fun createGraph() {
+    val nodeKeys = allPositions.flatMap { position ->
+        Orientation.entries.map { orientation ->
+            val key = NodeKey(position, orientation)
+            nodes[key] = key.toInitialNode()
+            key
+        }
+    }
+
+    nodeKeys.forEach { nodeKey ->
+        val movedPosition = nodeKey.position.move(nodeKey.orientation)
+        val orientationsNextToMe = listOf(1, 3)
+            .map { it + nodeKey.orientation.ordinal }
+            .map { Orientation.entries[it % 4] }
+        nodes[nodeKey]?.apply {
+            nodeInFront = nodes[NodeKey(movedPosition, nodeKey.orientation)]?.key
+            nodesAround = orientationsNextToMe.map { NodeKey(nodeKey.position, it) }
+        }
+    }
+}
+
+private fun walkGraph() {
+    val startNodeKey = NodeKey(startPosition, Orientation.RIGHT)
+
+    var steps = listOf(Step(startNodeKey, null, 0))
+
+    while (steps.isNotEmpty()) {
+        steps = steps.flatMap { (nodeKey, previousNodeKey, newScore) ->
+            val node = nodes[nodeKey]!!
+            val goOn = when {
+                getEndNodeMinScore() < newScore -> false
+                newScore < node.score -> {
+                    node.score = newScore
+                    node.previousNodes = setOfNotNull(previousNodeKey)
+                    true
+                }
+
+                newScore == node.score -> {
+                    node.previousNodes += listOfNotNull(previousNodeKey)
+                    true
+                }
+
+                else -> false
+            }
+            if (goOn) {
+                buildList {
+                    node.nodeInFront?.let { add(Step(it, nodeKey, newScore + 1)) }
+                    node.nodesAround.forEach { add(Step(it, nodeKey, newScore + 1000)) }
+                }
+            } else {
+                listOf()
+            }
+        }
+    }
+}
+
+private fun getEndNodeMinScore(): Int {
+    return Orientation.entries.map {
+        NodeKey(endPosition, it)
+    }.minOf {
+        nodes[it]!!.score
+    }
+}
+
+private data class Step(
+    val nodeKey: NodeKey,
+    val previousNodeKey: NodeKey?,
+    val newScore: Int
+)
+
+private data class NodeKey(
+    val position: Position,
+    val orientation: Orientation,
+) {
+    fun toInitialNode() = Node(position, orientation)
+}
+
+private data class Node(
+    val position: Position,
+    val orientation: Orientation,
+) {
+    val key = NodeKey(position, orientation)
+    var score = Int.MAX_VALUE
+    var previousNodes = setOf<NodeKey>()
+    var nodeInFront: NodeKey? = null
+    var nodesAround: List<NodeKey> = listOf()
 }
 
 private fun Position.move(orientation: Orientation): Position {
@@ -69,35 +131,9 @@ private fun Position.move(orientation: Orientation): Position {
     }
 }
 
-private fun getSpace(position: Position): Char {
-    return map[position.y][position.x]
-}
-
-private data class Step(
-    val position: Position,
-    val orientation: Orientation,
-    val score: Int,
-) {
-    fun lookAround(): Map<Orientation, Int> {
-        (orientation.ordinal + 4)
-
-        return mapOf(
-            orientation to score,
-            Orientation.getAtOrdinal(((orientation.ordinal + 4) + 1) % 4) to (score + 1000),
-            Orientation.getAtOrdinal(((orientation.ordinal + 4) - 1) % 4) to (score + 1000),
-            Orientation.getAtOrdinal(((orientation.ordinal + 4) + 2) % 4) to (score + 2000),
-        )
-
-    }
-}
-
 private enum class Orientation {
     UP,
     RIGHT,
     DOWN,
     LEFT;
-
-    companion object {
-        fun getAtOrdinal(ord: Int): Orientation = Orientation.entries[ord]
-    }
 }
