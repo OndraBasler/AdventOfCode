@@ -12,26 +12,68 @@ private val keyPadPositions = HashMap<Char, Position>()
 
 private val moveOnNumPadMemo = HashMap<Move, Set<Path>>()
 private val moveOnKeyPadMemo = HashMap<Move, Set<Path>>()
+private val moveInDepthMemo = HashMap<MoveInDepth, Long>()
 
+private const val ROBOTS_WITH_KEYPADS = 25
+
+// I tried 262043514238150
+// I tried 214254343955156
+// I tried 214254343955156
 fun main() {
     setupPads()
 
-    val sum = codes.map { code ->
-        val path = getInstructionsForNumpad(code)
-            .getInstructionForKeypadAndFilter()
-            .getInstructionForKeypadAndFilter()
+    val sum = codes.sumOf { code ->
+        val complexity = getInstructionsForNumpad(code)
+            .applyKeyPadInstructions()
 
-        val product = code.removeSuffix("A").toInt() * path.first().path.length
+        println(complexity)
+
+        val product = code.removeSuffix("A").toInt() * complexity.min()
         product
-    }.sum()
+    }
 
     println(sum)
 }
 
-private fun Set<Path>.getInstructionForKeypadAndFilter(): Set<Path> {
-    val paths = flatMap { path -> getInstructionsForKeypad(path.path) }.toSet()
-    val min = paths.minOf { it.path.length }
-    return paths.filter { it.path.length == min }.toSet()
+private fun Set<Path>.applyKeyPadInstructions(): Set<Long> {
+    return map { path ->
+        val code = path.path
+        "A$code".windowed(2).sumOf { list ->
+            val start = list.first()
+            val end = list.last()
+            getComplexityInDepthMemorized(MoveInDepth(start, end, 1))
+        }
+    }.toSet()
+}
+
+private data class MoveInDepth(
+    val start: Char,
+    val end: Char,
+    val level: Int
+) {
+    fun toMove() = Move(start, end)
+}
+
+private fun getComplexityInDepthMemorized(moveInDepth: MoveInDepth): Long {
+    val cachedComplexity = moveInDepthMemo[moveInDepth]
+    if (cachedComplexity != null) return cachedComplexity
+
+    return getComplexityInDepth(moveInDepth).also {
+        moveInDepthMemo[moveInDepth] = it
+    }
+}
+
+private fun getComplexityInDepth(moveInDepth: MoveInDepth): Long {
+    val codes = navigateAndPressOnKeyPad(moveInDepth.toMove())
+    if (moveInDepth.level == ROBOTS_WITH_KEYPADS) return codes.minOf { it.path.length.toLong() }
+
+    return codes.minOf { code ->
+        "A${code.path}".windowed(2).sumOf { list ->
+            val start = list.first()
+            val end = list.last()
+            getComplexityInDepthMemorized(MoveInDepth(start, end, moveInDepth.level + 1))
+        }
+    }
 }
 
 private fun setupPads() {
@@ -44,20 +86,6 @@ private fun setupPads() {
         line.forEachIndexed { x, char ->
             keyPadPositions[char] = Position(x, y)
         }
-    }
-}
-
-private fun getInstructionsForKeypad(code: String): Set<Path> {
-    return "A$code".windowed(2).map { list ->
-        val start = list.first()
-        val end = list.last()
-        navigateAndPressOnKeyPad(Move(start, end))
-    }.fold(setOf(Path(""))) { paths, move ->
-        paths.flatMap { path ->
-            move.map {
-                path.appendEnd(it.path)
-            }
-        }.toSet()
     }
 }
 
@@ -121,41 +149,37 @@ private fun navigateAndPressOnKeyPad(move: Move): Set<Path> {
 
     if (startPosition.x < endPosition.x) {
         // >
-        val newStart = Position(endPosition.x, startPosition.y)
+        val newStart = Position(startPosition.x + 1, startPosition.y)
         val newStartChar = getButtonOnKeyPad(newStart)
-        val moves = List(endPosition.x - startPosition.x) { '>' }.joinToString("")
         paths.addAll(
-            navigateAndPressOnKeyPad(Move(newStartChar, move.end)).appendMove(moves)
+            navigateAndPressOnKeyPad(Move(newStartChar, move.end)).appendMove(">")
         )
     } else if (startPosition.x > endPosition.x) {
         // <
-        val newStart = Position(endPosition.x, startPosition.y)
+        val newStart = Position(startPosition.x - 1, startPosition.y)
         val newStartChar = getButtonOnKeyPad(newStart)
         if (newStartChar != '.') {
-            val moves = List(startPosition.x - endPosition.x) { '<' }.joinToString("")
             paths.addAll(
-                navigateAndPressOnKeyPad(Move(newStartChar, move.end)).appendMove(moves)
+                navigateAndPressOnKeyPad(Move(newStartChar, move.end)).appendMove("<")
             )
         }
     }
 
     if (startPosition.y < endPosition.y) {
         // v
-        val newStart = Position(startPosition.x, endPosition.y)
+        val newStart = Position(startPosition.x, startPosition.y + 1)
         val newStartChar = getButtonOnKeyPad(newStart)
         if (newStartChar != '.') {
-            val moves = List(endPosition.y - startPosition.y) { 'v' }.joinToString("")
             paths.addAll(
-                navigateAndPressOnKeyPad(Move(newStartChar, move.end)).appendMove(moves)
+                navigateAndPressOnKeyPad(Move(newStartChar, move.end)).appendMove("v")
             )
         }
     } else if (startPosition.y > endPosition.y) {
         // ^
-        val newStart = Position(startPosition.x, endPosition.y)
+        val newStart = Position(startPosition.x, startPosition.y - 1)
         val newStartChar = getButtonOnKeyPad(newStart)
-        val moves = List(startPosition.y - endPosition.y) { '^' }.joinToString("")
         paths.addAll(
-            navigateAndPressOnKeyPad(Move(newStartChar, move.end)).appendMove(moves)
+            navigateAndPressOnKeyPad(Move(newStartChar, move.end)).appendMove("^")
         )
     }
 
@@ -179,41 +203,37 @@ private fun navigateAndPressOnNumpad(move: Move): Set<Path> {
 
     if (startPosition.x < endPosition.x) {
         // >
-        val newStart = Position(endPosition.x, startPosition.y)
+        val newStart = Position(startPosition.x + 1, startPosition.y)
         val newStartChar = getButtonOnNumPad(newStart)
-        val moves = List(endPosition.x - startPosition.x) { '>' }.joinToString("")
         paths.addAll(
-            navigateAndPressOnNumpad(Move(newStartChar, move.end)).appendMove(moves)
+            navigateAndPressOnNumpad(Move(newStartChar, move.end)).appendMove(">")
         )
     } else if (startPosition.x > endPosition.x) {
         // <
-        val newStart = Position(endPosition.x, startPosition.y)
+        val newStart = Position(startPosition.x - 1, startPosition.y)
         val newStartChar = getButtonOnNumPad(newStart)
-        val moves = List(startPosition.x - endPosition.x) { '<' }.joinToString("")
         if (newStartChar != '.') {
             paths.addAll(
-                navigateAndPressOnNumpad(Move(newStartChar, move.end)).appendMove(moves)
+                navigateAndPressOnNumpad(Move(newStartChar, move.end)).appendMove("<")
             )
         }
     }
 
     if (startPosition.y < endPosition.y) {
         // v
-        val newStart = Position(startPosition.x, endPosition.y)
+        val newStart = Position(startPosition.x, startPosition.y + 1)
         val newStartChar = getButtonOnNumPad(newStart)
-        val moves = List(endPosition.y - startPosition.y) { 'v' }.joinToString("")
         if (newStartChar != '.') {
             paths.addAll(
-                navigateAndPressOnNumpad(Move(newStartChar, move.end)).appendMove(moves)
+                navigateAndPressOnNumpad(Move(newStartChar, move.end)).appendMove("v")
             )
         }
     } else if (startPosition.y > endPosition.y) {
         // ^
-        val newStart = Position(startPosition.x, endPosition.y)
+        val newStart = Position(startPosition.x, startPosition.y - 1)
         val newStartChar = getButtonOnNumPad(newStart)
-        val moves = List(startPosition.y - endPosition.y) { '^' }.joinToString("")
         paths.addAll(
-            navigateAndPressOnNumpad(Move(newStartChar, move.end)).appendMove(moves)
+            navigateAndPressOnNumpad(Move(newStartChar, move.end)).appendMove("^")
         )
     }
 
