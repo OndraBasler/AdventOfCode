@@ -26,8 +26,6 @@ fun main() {
         val complexity = getInstructionsForNumpad(code)
             .applyKeyPadInstructions()
 
-        println(complexity)
-
         val product = code.removeSuffix("A").toInt() * complexity.min()
         product
     }
