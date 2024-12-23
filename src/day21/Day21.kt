@@ -169,18 +169,18 @@ private fun navigateAndPressOnKeyPad(move: Move): Set<Path> {
         // v
         val newStart = Position(startPosition.x, startPosition.y + 1)
         val newStartChar = getButtonOnKeyPad(newStart)
-        if (newStartChar != '.') {
-            paths.addAll(
-                navigateAndPressOnKeyPad(Move(newStartChar, move.end)).appendMove("v")
-            )
-        }
+        paths.addAll(
+            navigateAndPressOnKeyPad(Move(newStartChar, move.end)).appendMove("v")
+        )
     } else if (startPosition.y > endPosition.y) {
         // ^
         val newStart = Position(startPosition.x, startPosition.y - 1)
         val newStartChar = getButtonOnKeyPad(newStart)
-        paths.addAll(
-            navigateAndPressOnKeyPad(Move(newStartChar, move.end)).appendMove("^")
-        )
+        if (newStartChar != '.') {
+            paths.addAll(
+                navigateAndPressOnKeyPad(Move(newStartChar, move.end)).appendMove("^")
+            )
+        }
     }
 
     moveOnKeyPadMemo[move] = paths
