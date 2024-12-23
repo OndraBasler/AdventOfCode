@@ -7,56 +7,74 @@ private val connections = File("src/day23/input.txt").readLines()
     .map { ConnectedComputers(computers = it.split("-").toSet()) }
     .toHashSet()
 
-private val connectedComputers = HashMap<String, ConnectionsOfComputer>()
+private val connectedComputers = HashMap<String, PartiallyConnectedComputers>()
 
 fun main() {
-    connections.filter { it.hasOneTComputer() }.forEach { connection ->
+    findAllConnectionsOfOneComputer()
+
+    var tuples = composeInitialTriples()
+
+    while (tuples.count() != 1) {
+        tuples = tuples.flatMap { partiallyConnectedComputers ->
+            partiallyConnectedComputers.possibleConnections.filter { computer ->
+                partiallyConnectedComputers.connectedComputers.all { connectedComputer ->
+                    ConnectedComputers(connectedComputer, computer) in connections
+                }
+            }.map { comp ->
+                PartiallyConnectedComputers(
+                    connectedComputers = partiallyConnectedComputers.connectedComputers + comp,
+                    possibleConnections = partiallyConnectedComputers.possibleConnections.minus(comp).toMutableSet()
+                )
+            }
+        }.distinctBy { it.connectedComputers }.toSet()
+    }
+
+    println(tuples.first().connectedComputers.sorted().joinToString(","))
+}
+
+private fun composeInitialTriples() = connectedComputers.toList().flatMap { (_, partialConnections) ->
+    partialConnections.possibleConnections.toList().getAllPairs()
+        .map { (first, second) -> setOf(first, second) }
+        .filter {
+            val connectedComputers = ConnectedComputers(it)
+            connectedComputers in connections
+        }
+        .map {
+            partialConnections.copy(
+                connectedComputers = partialConnections.connectedComputers + it,
+                possibleConnections = partialConnections.possibleConnections.minus(it).toMutableSet()
+            )
+        }
+}.toSet()
+
+private fun findAllConnectionsOfOneComputer() {
+    connections.forEach { connection ->
         val firstComputer = connection.computers.first()
         val secondComputer = connection.computers.last()
 
-        if (firstComputer.startsWith("t")) {
-            addComputerToTComputer(tComputer = firstComputer, computer = secondComputer)
-        }
-        if (secondComputer.startsWith("t")) {
-            addComputerToTComputer(tComputer = secondComputer, computer = firstComputer)
-        }
+        addComputerToComputer(firstComputer = firstComputer, computer = secondComputer)
+        addComputerToComputer(firstComputer = secondComputer, computer = firstComputer)
     }
-
-    val triples = connectedComputers.toList().flatMap { (key, value) ->
-        value.connectedComputers.toList().getAllPairs()
-            .map { (first, second) -> setOf(first, second) }
-            .filter {
-                val connectedComputers = ConnectedComputers(it)
-                connectedComputers in connections
-            }
-            .map {
-                ConnectedComputers(it + key)
-            }
-    }.map { it.computers }.toSet()
-
-    triples.forEach {
-        println(it)
-    }
-
-    println(triples.count())
 }
 
-private fun addComputerToTComputer(tComputer: String, computer: String) {
-    connectedComputers.getOrPut(tComputer) { ConnectionsOfComputer(tComputer) }
+private fun addComputerToComputer(firstComputer: String, computer: String) {
+    connectedComputers
+        .getOrPut(firstComputer) { PartiallyConnectedComputers(firstComputer) }
         .addComputer(computer)
 }
 
-private data class ConnectionsOfComputer(
-    val computer: String,
-    val connectedComputers: MutableSet<String> = mutableSetOf()
+private data class PartiallyConnectedComputers(
+    val connectedComputers: Set<String>,
+    val possibleConnections: MutableSet<String> = mutableSetOf()
 ) {
-    fun addComputer(computer: String) = connectedComputers.add(computer)
+
+    constructor(computer: String) : this(setOf(computer))
+
+    fun addComputer(computer: String) = possibleConnections.add(computer)
 }
 
 private data class ConnectedComputers(
     val computers: Set<String>
 ) {
-    fun hasOneTComputer(): Boolean {
-        return computers.any { it.startsWith("t") }
-    }
+    constructor(firstComputer: String, secondComputer: String) : this(setOf(firstComputer, secondComputer))
 }
