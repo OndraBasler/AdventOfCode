@@ -31,7 +31,7 @@ fun computeFrequencies(): Long {
 }
 
 private fun lines(): List<List<Int>> {
-    val lines = File("src/year2024.day1/pairs.txt")
+    val lines = File("src/year2024/day1/pairs.txt")
         .readLines()
         .map {
             it.split("   ").map { it.toInt() }

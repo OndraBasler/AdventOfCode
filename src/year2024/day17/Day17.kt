@@ -3,7 +3,7 @@ package year2024.day17
 import java.io.File
 
 private val regex = Regex("Register A: (\\d+)\\nRegister B: (\\d+)\\nRegister C: (\\d+)\\n\\nProgram: (.+)")
-private val text = File("src/year2024.day17/input.txt").readText()
+private val text = File("src/year2024/day17/input.txt").readText()
 val result = regex.find(text)!!
 val sequence = result.groupValues[4].split(",").map { it.toInt() }
 val output = mutableListOf<Long>()

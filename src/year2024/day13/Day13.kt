@@ -6,7 +6,7 @@ import kotlin.time.measureTime
 
 private val regex =
     Regex("Button A: X\\+(\\d+), Y\\+(\\d+)\\nButton B: X\\+(\\d+), Y\\+(\\d+)\\nPrize: X=(\\d+), Y=(\\d+)")
-private val equations = File("src/year2024.day13/input.txt").readText()
+private val equations = File("src/year2024/day13/input.txt").readText()
 
 fun main() {
     measureTime {

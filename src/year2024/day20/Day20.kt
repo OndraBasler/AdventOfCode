@@ -5,7 +5,7 @@ import utils.findPositionsInMatrix
 import java.io.File
 import kotlin.math.abs
 
-private val map = File("src/year2024.day20/input.txt").readLines().map { it.toList() }
+private val map = File("src/year2024/day20/input.txt").readLines().map { it.toList() }
 
 private val track = mutableListOf<Position>()
 private const val FREE_SPACE = '.'

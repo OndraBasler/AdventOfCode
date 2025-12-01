@@ -2,7 +2,7 @@ package year2024.day7
 
 import java.io.File
 
-private val lines = File("src/year2024.day7/input.txt").readLines()
+private val lines = File("src/year2024/day7/input.txt").readLines()
 
 fun main() {
     val sum = lines

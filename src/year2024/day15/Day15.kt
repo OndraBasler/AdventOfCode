@@ -4,7 +4,7 @@ import utils.Position
 import utils.findPositionsInMatrix
 import java.io.File
 
-private val lines = File("src/year2024.day15/input.txt").readLines()
+private val lines = File("src/year2024/day15/input.txt").readLines()
 private val map = lines.takeWhile { it.isNotBlank() }.map { it.toMutableList() }.toMutableList()
 private val wideMap = map.map { line ->
     line.flatMap {

@@ -2,7 +2,7 @@ package year2024.day19
 
 import java.io.File
 
-private val lines = File("src/year2024.day19/input.txt").readLines()
+private val lines = File("src/year2024/day19/input.txt").readLines()
 private val parts = lines.first().split(", ")
 private val towels = lines.drop(2)
 

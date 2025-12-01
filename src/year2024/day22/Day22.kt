@@ -2,7 +2,7 @@ package year2024.day22
 
 import java.io.File
 
-private val secrets = File("src/year2024.day22/input.txt").readLines().map { it.toLong() }
+private val secrets = File("src/year2024/day22/input.txt").readLines().map { it.toLong() }
 
 private val secretHashMap = HashMap<Long, Long>()
 private val secretSequenceHashMap = HashMap<Long, SequenceHashMap>()

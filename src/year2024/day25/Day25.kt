@@ -5,7 +5,7 @@ import java.io.File
 const val SCHEME_HEIGHT = 7
 const val SCHEME_WIDTH = 5
 
-private val keysAndLocks = File("src/year2024.day25/input.txt").readLines().map { it.toList() }
+private val keysAndLocks = File("src/year2024/day25/input.txt").readLines().map { it.toList() }
     .windowed(SCHEME_HEIGHT, SCHEME_HEIGHT + 1)
     .map { scheme ->
         if (scheme.first().all { it == '.' }) {

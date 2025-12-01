@@ -4,7 +4,7 @@ import utils.Position
 import utils.findPositionsInMatrix
 import java.io.File
 
-private val map = File("src/year2024.day16/input.txt").readLines().map { it.toList() }
+private val map = File("src/year2024/day16/input.txt").readLines().map { it.toList() }
 val startPosition = map.findPositionsInMatrix { 'S' == it }.first()
 val endPosition = map.findPositionsInMatrix { 'E' == it }.first()
 val allPositions = map.findPositionsInMatrix { it in setOf('S', 'E', '.') }

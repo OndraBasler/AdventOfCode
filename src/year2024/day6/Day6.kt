@@ -4,7 +4,7 @@ import year2024.day6.Orientation.*
 import utils.Position
 import java.io.File
 
-private val initialMap: List<List<Char>> = File("src/year2024.day6/map.txt").readLines().map { it.toList() }
+private val initialMap: List<List<Char>> = File("src/year2024/day6/map.txt").readLines().map { it.toList() }
 
 private lateinit var initialPosition: Position
 

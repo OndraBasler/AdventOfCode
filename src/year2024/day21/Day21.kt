@@ -5,7 +5,7 @@ import java.io.File
 
 private val numpad = "789\n456\n123\n.0A".split("\n").map { it.toList() }
 private val keypad = ".^A\n<v>".split("\n").map { it.toList() }
-private val codes = File("src/year2024.day21/input.txt").readLines()
+private val codes = File("src/year2024/day21/input.txt").readLines()
 
 private val numPadPositions = HashMap<Char, Position>()
 private val keyPadPositions = HashMap<Char, Position>()

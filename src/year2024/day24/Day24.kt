@@ -4,7 +4,7 @@ import java.io.File
 import java.lang.Long
 
 private val regex = Regex("\\w+")
-private val lines = File("src/year2024.day24/input.txt").readLines()
+private val lines = File("src/year2024/day24/input.txt").readLines()
 
 
 fun main() {

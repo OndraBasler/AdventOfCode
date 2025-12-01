@@ -3,7 +3,7 @@ package year2024.day18
 import utils.Position
 import java.io.File
 
-private val allObstacles = File("src/year2024.day18/input.txt").readLines().map { line ->
+private val allObstacles = File("src/year2024/day18/input.txt").readLines().map { line ->
     val coordinates = line.split(",").map { it.toInt() }
     Position(coordinates.first(), coordinates.last())
 }

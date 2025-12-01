@@ -4,7 +4,7 @@ import java.io.File
 
 private val xmasPhrases = listOf("XMAS", "SAMX")
 private val masPhrases = listOf("MAS", "SAM")
-private val lists = File("src/year2024.day4/input.txt").readLines().map { it.toList() }
+private val lists = File("src/year2024/day4/input.txt").readLines().map { it.toList() }
 
 fun main() {
     val crossword = Crossword(lists)

@@ -5,8 +5,8 @@ import utils.numberOfDigits
 import java.io.File
 import kotlin.time.measureTime
 
-private val input = File("src/year2024.day11/input.txt").readLines()
-private val test = File("src/year2024.day11/test.txt").readLines()
+private val input = File("src/year2024/day11/input.txt").readLines()
+private val test = File("src/year2024/day11/test.txt").readLines()
 
 fun main() {
     val initialStones = input.first().split(" ").map { it.toLong() }

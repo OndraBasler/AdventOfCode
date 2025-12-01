@@ -5,7 +5,7 @@ import utils.iterateMatrix
 import java.io.File
 import kotlin.time.measureTime
 
-private val map = File("src/year2024.day12/input.txt").readLines().map { it.toList() }
+private val map = File("src/year2024/day12/input.txt").readLines().map { it.toList() }
 private val width = map.first().size
 private val height = map.size
 

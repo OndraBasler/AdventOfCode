@@ -2,7 +2,7 @@ package year2024.day9
 
 import java.io.File
 
-private val lines = File("src/year2024.day9/input.txt").readLines()
+private val lines = File("src/year2024/day9/input.txt").readLines()
 
 fun main() {
     val result = findCheckSumForPart2()

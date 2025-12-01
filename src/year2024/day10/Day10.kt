@@ -3,7 +3,7 @@ package year2024.day10
 import utils.Position
 import java.io.File
 
-private val lines = File("src/year2024.day10/input.txt").readLines()
+private val lines = File("src/year2024/day10/input.txt").readLines()
 private val map: List<List<Int>> = lines.map { line -> line.toList().map { it.toString().toInt() } }
 
 private val width = map.first().size

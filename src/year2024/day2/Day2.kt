@@ -39,7 +39,7 @@ private fun isSafe(report: List<Int>): Boolean {
 
 
 private fun lines(): List<List<Int>> {
-    return File("src/year2024.day2/reports.txt")
+    return File("src/year2024/day2/reports.txt")
         .readLines()
         .map { line ->
             line.split(" ").map { it.toInt() }

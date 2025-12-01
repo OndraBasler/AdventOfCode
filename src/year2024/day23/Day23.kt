@@ -3,7 +3,7 @@ package year2024.day23
 import utils.getAllPairs
 import java.io.File
 
-private val connections = File("src/year2024.day23/input.txt").readLines()
+private val connections = File("src/year2024/day23/input.txt").readLines()
     .map { ConnectedComputers(computers = it.split("-").toSet()) }
     .toHashSet()
 

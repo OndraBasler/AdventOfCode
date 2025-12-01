@@ -5,7 +5,7 @@ import utils.gcd
 import utils.getAllPairs
 import java.io.File
 
-private val lines = File("src/year2024.day8/input.txt").readLines()
+private val lines = File("src/year2024/day8/input.txt").readLines()
 private val width = lines.first().count()
 private val height = lines.count()
 

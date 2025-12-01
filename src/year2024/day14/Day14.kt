@@ -4,7 +4,7 @@ import utils.Vector2d
 import java.io.File
 
 private val regex = Regex("p=(.+),(.+) v=(.+),(.+)")
-private val fileContent = File("src/year2024.day14/input.txt").readText()
+private val fileContent = File("src/year2024/day14/input.txt").readText()
 
 private const val height = 103
 private const val width = 101
