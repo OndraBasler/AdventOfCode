@@ -1,5 +1,6 @@
 package year2024.day18
 
+import utils.Orientation
 import utils.Position
 import java.io.File
 
@@ -66,11 +67,4 @@ private fun Position.move(orientation: Orientation): Position {
 
 private fun Position.isInBounds(): Boolean {
     return x in 0..<size && y in 0..<size
-}
-
-private enum class Orientation {
-    UP,
-    RIGHT,
-    DOWN,
-    LEFT;
 }

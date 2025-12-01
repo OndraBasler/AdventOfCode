@@ -1,5 +1,6 @@
 package year2024.day16
 
+import utils.Orientation
 import utils.Position
 import utils.findPositionsInMatrix
 import java.io.File
@@ -129,11 +130,4 @@ private fun Position.move(orientation: Orientation): Position {
         Orientation.DOWN -> Position(x, y + 1)
         Orientation.LEFT -> Position(x - 1, y)
     }
-}
-
-private enum class Orientation {
-    UP,
-    RIGHT,
-    DOWN,
-    LEFT;
 }

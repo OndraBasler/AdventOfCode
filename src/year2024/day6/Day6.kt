@@ -1,6 +1,7 @@
 package year2024.day6
 
-import year2024.day6.Orientation.*
+import utils.Orientation
+import utils.Orientation.*
 import utils.Position
 import java.io.File
 
@@ -176,14 +177,6 @@ private class PathCollector(
         }
         return positions
     }
-}
-
-
-private enum class Orientation {
-    UP,
-    RIGHT,
-    DOWN,
-    LEFT,
 }
 
 private data class Step(
