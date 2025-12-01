@@ -1,5 +1,6 @@
 package year2025.day1
 
+import utils.unsignedModule
 import java.io.File
 import kotlin.math.abs
 
@@ -21,7 +22,7 @@ fun main() {
             'R' -> position += it.steps
         }
         strategyPart2()
-        position = (position % 100 + 100) % 100
+        position = position.unsignedModule(100)
     }
 
     println(counter)
