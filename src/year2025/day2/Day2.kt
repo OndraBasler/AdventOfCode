@@ -24,7 +24,8 @@ fun main() {
     println(sum)
 }
 
-fun isStartTheSameAsEnd(number: Long): Boolean {
+// part one strategy
+private fun isStartTheSameAsEnd(number: Long): Boolean {
     val string = number.toString()
     val length = string.length
     if (!string.length.isEven) return false
