@@ -36,15 +36,17 @@ private fun solvePart1(): Int {
 }
 
 private fun solvePart2(): Long {
-    val beams = splitterSteps.fold(setOf(BeamsInPosition(startIndex,1))) { beams, splitters ->
-        beams.map { beam ->
-            val beamIndex = beam.index
-            if (beamIndex in splitters) {
-                listOf(beam.copy(index = beamIndex - 1), beam.copy(index = beamIndex + 1))
-            } else {
-                listOf(beam)
-            }
-        }.flatten().groupBy { it.index }
+    val beams = splitterSteps.fold(setOf(BeamsInPosition(startIndex, 1))) { beams, splitters ->
+        beams
+            .map { beam ->
+                val beamIndex = beam.index
+                if (beamIndex in splitters) {
+                    listOf(beam.copy(index = beamIndex - 1), beam.copy(index = beamIndex + 1))
+                } else {
+                    listOf(beam)
+                }
+            }.flatten()
+            .groupBy { it.index }
             .map { (index, value) ->
                 BeamsInPosition(index, value.sumOf { it.count })
             }.toSet()
