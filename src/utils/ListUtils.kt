@@ -27,3 +27,12 @@ fun <T> List<List<T>>.iterateMatrix(action: (x: Int, y: Int, value: T) -> Unit) 
         }
     }
 }
+
+fun <T> List<List<T>>.flipMatrix(): List<List<T>> {
+    val sizeOrRow = first().size
+    return List(sizeOrRow) { columnIndex ->
+        List(size) { rowIndex ->
+            this[rowIndex][columnIndex]
+        }
+    }
+}
