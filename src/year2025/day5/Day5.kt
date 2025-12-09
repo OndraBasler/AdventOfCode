@@ -1,6 +1,6 @@
 package year2025.day5
 
-import utils.intersect
+import utils.rangeIntersect
 import utils.minus
 import java.io.File
 
@@ -37,7 +37,7 @@ private fun processRanges() {
                 if (range !is FreshIngredients.Range) break
                 val secondRange = ranges[secondRangeIndex]
                 if (secondRange is FreshIngredients.Range) {
-                    when (val intersection = range.range.intersect(secondRange.range)) {
+                    when (val intersection = range.range.rangeIntersect(secondRange.range)) {
                         range.range -> ranges[index] = FreshIngredients.Empty
                         secondRange.range -> ranges[secondRangeIndex] = FreshIngredients.Empty
                         null -> Unit // no-op
