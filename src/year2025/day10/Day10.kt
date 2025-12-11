@@ -45,7 +45,7 @@ private class JoltageSolver(val machine: Machine) {
             }
         }.flipMatrix().mapIndexed { index, row ->
             RowWithSum(row, machine.lightJoltages[index])
-        }
+        }.sortedBy { it.sum }
 
         val initialSolution = Solution(List(machine.buttons.size) { null })
 
