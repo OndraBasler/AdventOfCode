@@ -64,26 +64,29 @@ private class JoltageSolver(val machine: Machine) {
             s + product
         }
         val semiSum = sum - calculatedRest
-        return if (semiSum < 0) {
-            Int.MAX_VALUE
-        } else if (solution.isComplete && semiSum > 0) {
-            Int.MAX_VALUE
-        } else {
-            val newSolutionIndexes = currentRowWithSum.row.withIndex().filter { (index, value) ->
-                value != 0 && solution.list[index] == null
-            }.map { it.index }
 
-            if (newSolutionIndexes.isNotEmpty()) {
-                val splits = calculateSplits(SplitConfig(semiSum, newSolutionIndexes.count()))
-                splits.minOf { split ->
-                    val solutionList = solution.list.toMutableList()
-                    newSolutionIndexes.zip(split).forEach { (index, value) ->
-                        solutionList[index] = value
+        return when {
+            semiSum < 0 -> Int.MAX_VALUE
+            solution.isComplete && semiSum > 0 -> Int.MAX_VALUE
+            solution.isComplete -> solveFor(solution, restOfRows)
+            (semiSum + solution.size) > currentMin -> Int.MAX_VALUE
+            else -> {
+                val newSolutionIndexes = currentRowWithSum.row.withIndex().filter { (index, value) ->
+                    value != 0 && solution.list[index] == null
+                }.map { it.index }
+
+                if (newSolutionIndexes.isNotEmpty()) {
+                    val splits = calculateSplits(SplitConfig(semiSum, newSolutionIndexes.count()))
+                    splits.minOf { split ->
+                        val solutionList = solution.list.toMutableList()
+                        newSolutionIndexes.zip(split).forEach { (index, value) ->
+                            solutionList[index] = value
+                        }
+                        solveFor(Solution(solutionList), restOfRows)
                     }
-                    solveFor(Solution(solutionList), restOfRows)
+                } else {
+                    solveFor(solution, restOfRows)
                 }
-            } else {
-                solveFor(solution, restOfRows)
             }
         }.also {
             if (it < currentMin) {
