@@ -4,7 +4,7 @@ import utils.flipMatrix
 import java.io.File
 
 
-private val machines = File("src/year2025/day10/test.txt").readLines().map { line ->
+private val machines = File("src/year2025/day10/input.txt").readLines().map { line ->
     val lightConfigRegex = Regex("\\[(.+)]")
     val joltageRegex = Regex("\\{(.+)}")
     val buttonRegex = Regex("\\(([^)]*)\\)")
@@ -37,53 +37,53 @@ fun main() {
 }
 
 private class JoltageSolver(val machine: Machine) {
-
-    val sums = machine.lightJoltages
-    val rowsWithResult = machine.buttons.map {
-        List(machine.numberOfLights) { index ->
-            if (index in it.lightIndexes) 1 else 0
-        }
-    }.flipMatrix().mapIndexed { index, row ->
-        RowWithSum(row, sums[index])
-    }
-
     fun solve(): Int {
+        val rowsWithResult = machine.buttons.map {
+            List(machine.numberOfLights) { index ->
+                if (index in it.lightIndexes) 1 else 0
+            }
+        }.flipMatrix().mapIndexed { index, row ->
+            RowWithSum(row, machine.lightJoltages[index])
+        }
+
         val initialSolution = Solution(List(machine.buttons.size) { null })
 
-        val solutions = rowsWithResult.fold(listOf(initialSolution)) { solutions, rowWithSum ->
-            val sum = rowWithSum.sum
+        return solveFor(initialSolution, rowsWithResult)
+    }
 
-            solutions.mapNotNull { solution ->
-                val calculatedRest = solution.list.zip(rowWithSum.row).fold(0) { s, pair ->
-                    val (x, coef) = pair
-                    val product = if (x == null) 0 else x * coef
-                    s + product
-                }
-                val semiSum = sum - calculatedRest
-                if (semiSum < 0) {
-                    null
-                } else {
-                    val newSolutionIndexes = rowWithSum.row.withIndex().filter { (index, value) ->
-                        value != 0 && solution.list[index] == null
-                    }.map { it.index }
+    fun solveFor(solution: Solution, rows: List<RowWithSum>): Int {
+        val currentRowWithSum = rows.firstOrNull() ?: return solution.size
+        val restOfRows = rows.drop(1)
+        val sum = currentRowWithSum.sum
 
-                    if (newSolutionIndexes.isNotEmpty()) {
-                        val splits = calculateSplits(SplitConfig(semiSum, newSolutionIndexes.count()))
-                        splits.map { split ->
-                            val solutionList = solution.list.toMutableList()
-                            newSolutionIndexes.zip(split).forEach { (index, value) ->
-                                solutionList[index] = value
-                            }
-                            Solution(solutionList)
-                        }
-                    } else {
-                        listOf(solution)
-                    }
-                }
-            }.flatten()
+        val calculatedRest = solution.list.zip(currentRowWithSum.row).fold(0) { s, pair ->
+            val (x, coef) = pair
+            val product = if (x == null) 0 else x * coef
+            s + product
         }
+        val semiSum = sum - calculatedRest
+        return if (semiSum < 0) {
+            Int.MAX_VALUE
+        } else {
+            val newSolutionIndexes = currentRowWithSum.row.withIndex().filter { (index, value) ->
+                value != 0 && solution.list[index] == null
+            }.map { it.index }
 
-        return solutions.minOf { it.getSize() }
+            if (newSolutionIndexes.isNotEmpty()) {
+                val splits = calculateSplits(SplitConfig(semiSum, newSolutionIndexes.count()))
+                splits.minOf { split ->
+                    val solutionList = solution.list.toMutableList()
+                    newSolutionIndexes.zip(split).forEach { (index, value) ->
+                        solutionList[index] = value
+                    }
+                    solveFor(Solution(solutionList.toList()), restOfRows)
+                }
+            } else if (solution.isComplete && semiSum > 0) {
+                Int.MAX_VALUE
+            } else {
+                solveFor(solution, restOfRows)
+            }
+        }
     }
 }
 
@@ -140,7 +140,7 @@ private data class LightConfiguration(
 }
 
 private fun calculateSplits(config: SplitConfig): List<List<Int>> {
-    val cache = splitConfigCache.get(config)
+    val cache = splitConfigCache[config]
     if (cache != null) return cache
 
     val result = if (config.splitCount == 1) {
@@ -164,7 +164,8 @@ private data class SplitConfig(
 private data class Solution(
     val list: List<Int?>,
 ) {
-    fun getSize() = list.filterNotNull().sumOf { it }
+    val size = list.filterNotNull().sumOf { it }
+    val isComplete = list.all { it != null }
 }
 
 private data class RowWithSum(
