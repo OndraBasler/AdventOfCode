@@ -37,6 +37,7 @@ fun main() {
 }
 
 private class JoltageSolver(val machine: Machine) {
+    var currentMin: Int = Int.MAX_VALUE
     fun solve(): Int {
         val rowsWithResult = machine.buttons.map {
             List(machine.numberOfLights) { index ->
@@ -52,6 +53,7 @@ private class JoltageSolver(val machine: Machine) {
     }
 
     fun solveFor(solution: Solution, rows: List<RowWithSum>): Int {
+        if (solution.size > currentMin) return Int.MAX_VALUE
         val currentRowWithSum = rows.firstOrNull() ?: return solution.size
         val restOfRows = rows.drop(1)
         val sum = currentRowWithSum.sum
@@ -63,6 +65,8 @@ private class JoltageSolver(val machine: Machine) {
         }
         val semiSum = sum - calculatedRest
         return if (semiSum < 0) {
+            Int.MAX_VALUE
+        } else if (solution.isComplete && semiSum > 0) {
             Int.MAX_VALUE
         } else {
             val newSolutionIndexes = currentRowWithSum.row.withIndex().filter { (index, value) ->
@@ -76,12 +80,14 @@ private class JoltageSolver(val machine: Machine) {
                     newSolutionIndexes.zip(split).forEach { (index, value) ->
                         solutionList[index] = value
                     }
-                    solveFor(Solution(solutionList.toList()), restOfRows)
+                    solveFor(Solution(solutionList), restOfRows)
                 }
-            } else if (solution.isComplete && semiSum > 0) {
-                Int.MAX_VALUE
             } else {
                 solveFor(solution, restOfRows)
+            }
+        }.also {
+            if (it < currentMin) {
+                currentMin = it
             }
         }
     }
