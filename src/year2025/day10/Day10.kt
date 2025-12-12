@@ -38,22 +38,24 @@ fun main() {
 
 private class JoltageSolver(val machine: Machine) {
     var currentMin: Int = Int.MAX_VALUE
+    val initialRowsWithResult = machine.buttons.map {
+        List(machine.numberOfLights) { index ->
+            if (index in it.lightIndexes) 1 else 0
+        }
+    }.flipMatrix().mapIndexed { index, row ->
+        RowWithSum(row, machine.lightJoltages[index])
+    }.sortedBy { it.numOfCombinations }
+
     fun solve(): Int {
-        val rowsWithResult = machine.buttons.map {
-            List(machine.numberOfLights) { index ->
-                if (index in it.lightIndexes) 1 else 0
-            }
-        }.flipMatrix().mapIndexed { index, row ->
-            RowWithSum(row, machine.lightJoltages[index])
-        }.sortedBy { it.sum }
+        splitConfigCache.clear()
 
         val initialSolution = Solution(List(machine.buttons.size) { null })
 
-        return solveFor(initialSolution, rowsWithResult)
+        return solveFor(initialSolution, initialRowsWithResult)
     }
 
     fun solveFor(solution: Solution, rows: List<RowWithSum>): Int {
-        if (solution.size > currentMin) return Int.MAX_VALUE
+        if (solution.size >= currentMin) return Int.MAX_VALUE
         val currentRowWithSum = rows.firstOrNull() ?: return solution.size
         val restOfRows = rows.drop(1)
         val sum = currentRowWithSum.sum
@@ -65,11 +67,12 @@ private class JoltageSolver(val machine: Machine) {
         }
         val semiSum = sum - calculatedRest
 
+        val newSolutionSum = semiSum + solution.size
         return when {
             semiSum < 0 -> Int.MAX_VALUE
             solution.isComplete && semiSum > 0 -> Int.MAX_VALUE
             solution.isComplete -> solveFor(solution, restOfRows)
-            (semiSum + solution.size) > currentMin -> Int.MAX_VALUE
+            newSolutionSum >= currentMin -> Int.MAX_VALUE
             else -> {
                 val newSolutionIndexes = currentRowWithSum.row.withIndex().filter { (index, value) ->
                     value != 0 && solution.list[index] == null
@@ -78,6 +81,7 @@ private class JoltageSolver(val machine: Machine) {
                 if (newSolutionIndexes.isNotEmpty()) {
                     val splits = calculateSplits(SplitConfig(semiSum, newSolutionIndexes.count()))
                     splits.minOf { split ->
+                        if (newSolutionSum > currentMin) return Int.MAX_VALUE
                         val solutionList = solution.list.toMutableList()
                         newSolutionIndexes.zip(split).forEach { (index, value) ->
                             solutionList[index] = value
@@ -158,10 +162,12 @@ private fun calculateSplits(config: SplitConfig): List<List<Int>> {
         List(config.sum + 1) { num ->
             val newConfig = SplitConfig(sum = config.sum - num, splitCount = config.splitCount - 1)
             calculateSplits(newConfig).map { listOf(num) + it }
-        }.flatten()
+        }.flatten().sortedBy { it.max() }
     }
 
-    splitConfigCache[config] = result
+    if (config.splitCount <= 3) {
+        splitConfigCache[config] = result
+    }
     return result
 }
 
@@ -180,4 +186,19 @@ private data class Solution(
 private data class RowWithSum(
     val row: List<Int>,
     val sum: Int,
-)
+) {
+    val numOfOnes = row.count { it == 1 }
+    val numOfCombinations = binom(sum + numOfOnes - 1, numOfOnes - 1)
+}
+
+fun binom(n: Int, k: Int): Long {
+    require(k in 0..n) { "Invalid n,k" }
+    if (k == 0 || k == n) return 1L
+
+    val kk = minOf(k, n - k)
+    var result = 1L
+    for (i in 1..kk) {
+        result = result * (n - kk + i) / i
+    }
+    return result
+}
