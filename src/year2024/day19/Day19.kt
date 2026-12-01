@@ -8,27 +8,27 @@ private val towels = lines.drop(2)
 
 fun main() {
     println(
-        towels.sumOf {
-            validateTowel(it)
-        }
+//        towels.sumOf {
+//            validateTowel(it)
+//        }
     )
 }
 
-fun validateTowel(towel: String): Long {
-    val map = sortedMapOf(comparator = compareBy { -it.length }, towel to 1L)
-    var entry = map.pollFirstEntry()
-    while (entry != null && entry.key != "") {
-        val (rest, freq) = entry
-        parts.forEach { part ->
-            if (rest.startsWith(part)) {
-                val newRest = rest.removePrefix(part)
-                map[newRest] = map.getOrDefault(newRest, 0) + freq
-            }
-        }
-        entry = map.pollFirstEntry()
-    }
-    return entry?.value ?: 0
-}
+//fun validateTowel(towel: String): Long {
+//    val map = sortedMapOf(comparator = compareBy { -it.length }, towel to 1L)
+//    var entry = map.pollFirstEntry()
+//    while (entry != null && entry.key != "") {
+//        val (rest, freq) = entry
+//        parts.forEach { part ->
+//            if (rest.startsWith(part)) {
+//                val newRest = rest.removePrefix(part)
+//                map[newRest] = map.getOrDefault(newRest, 0) + freq
+//            }
+//        }
+//        entry = map.pollFirstEntry()
+//    }
+//    return entry?.value ?: 0
+//}
 
 // this is too slow for part 2
 private fun combinePartsToFindAllTowels(): MutableSet<String> {
